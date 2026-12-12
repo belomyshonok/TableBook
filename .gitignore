@@ -1,4 +1,32 @@
-.env
+
+# Python virtual environments
 .venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
 __pycache__/
 *.py[cod]
+*.pyo
+
+# Logs
+*.log
+
+# Local databases and backups
+*.db
+*.sqlite3
+*.dump
+*.backup
+
+# IDE settings
+.vscode/
+.idea/
+
+# Windows system files
+Thumbs.db
+desktop.ini

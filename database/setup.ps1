@@ -18,6 +18,7 @@ $passwordPointer = [IntPtr]::Zero
 try {
     $passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
     $env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+    $env:PGCLIENTENCODING = 'UTF8'
 
     & $pgIsReady -h 127.0.0.1 -p 5432
     if ($LASTEXITCODE -ne 0) {
@@ -29,7 +30,7 @@ try {
         throw 'Could not authenticate to PostgreSQL as postgres.'
     }
 
-    if ($databaseExists.Trim() -ne '1') {
+    if ((@($databaseExists) -join '').Trim() -ne '1') {
         & $createdb -h 127.0.0.1 -p 5432 -U postgres tablebook
         if ($LASTEXITCODE -ne 0) {
             throw 'Could not create database tablebook.'
