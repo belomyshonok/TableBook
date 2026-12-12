@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TableBook: создать схему",
+      "type": "shell",
+      "command": "& \"$env:ProgramFiles\\PostgreSQL\\19\\bin\\psql.exe\" -U postgres -d tablebook -f database/schema.sql",
+      "problemMatcher": []
+    },
+    {
+      "label": "TableBook: добавить демонстрационную раскладку",
+      "type": "shell",
+      "command": "& \"$env:ProgramFiles\\PostgreSQL\\19\\bin\\psql.exe\" -U postgres -d tablebook -f database/seed.sql",
+      "problemMatcher": []
+    },
+    {
+      "label": "TableBook: запустить приложение",
+      "type": "shell",
+      "command": ".\\.venv\\Scripts\\python.exe src\\gui.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "TableBook: создать администратора",
+      "type": "shell",
+      "command": ".\\.venv\\Scripts\\python.exe src\\create_admin.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "TableBook: настроить подключение к базе",
+      "type": "shell",
+      "command": ".\\.venv\\Scripts\\python.exe src\\configure_db.py",
+      "problemMatcher": []
+    }
+  ]
+}

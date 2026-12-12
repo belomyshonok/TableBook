@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TableBook — бронирование столиков</title>
+  <style>
+    :root{font-family:Segoe UI,Arial,sans-serif;color:#172b4d;background:#f3f6fb;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:#175cd3;color:white;font-weight:600}button:hover{background:#1249a8}button:disabled{opacity:.5;cursor:not-allowed}input,select{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:10px;background:white;color:#172b4d}label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}header{background:white;border-bottom:1px solid #e4e7ec;padding:16px max(24px,calc((100vw - 1440px)/2));display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:2}header h1{font-size:21px;margin:0}header .spacer{flex:1}header button.secondary,.secondary{background:#eef4ff;color:#1849a9}main{max-width:1440px;margin:24px auto;padding:0 24px}.page-title{margin:0 0 5px;font-size:24px}.muted{color:#667085}.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;margin-top:18px}.card{background:white;border:1px solid #e4e7ec;border-radius:14px;padding:18px;box-shadow:0 1px 3px #1018280d}.fields{display:grid;gap:12px}.selection{min-height:44px;background:#f8fafc;border:1px solid #e4e7ec;padding:11px;border-radius:8px;font-size:14px}.map-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.zones{display:grid;grid-template-columns:repeat(2,minmax(280px,1fr));gap:14px}.zone{height:250px;position:relative;background:#f8fafc;border:1px solid #d0d5dd;border-radius:12px;overflow:hidden}.zone h3{margin:12px 14px;font-size:15px}.table-seat{position:absolute;width:74px;height:54px;border-radius:18px;transform:translate(-50%,-50%);padding:3px;background:#eaecf0;color:#344054;border:2px solid #98a2b3;font-size:12px;line-height:1.2}.table-seat.available{background:#d1fadf;color:#05603a;border-color:#039855}.table-seat.selected{background:#b2ddff;color:#1849a9;border-color:#1570ef}.table-seat.inactive{background:#f2f4f7;color:#98a2b3}.legend{display:flex;gap:15px;align-items:center;margin-top:13px;font-size:13px}.dot{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:5px}.notice{padding:10px 12px;border-radius:8px;margin:12px 0;display:none}.notice.show{display:block}.notice.error{background:#fef3f2;color:#b42318}.notice.success{background:#ecfdf3;color:#027a48}.hidden{display:none!important}.admin-top{display:flex;align-items:center;gap:12px;margin:12px 0}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{background:#eef4ff;color:#1849a9}.tabs button.active{background:#175cd3;color:#fff}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid #eaecf0;white-space:nowrap}th{background:#f9fafb;position:sticky;top:0}.admin-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}.admin-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.admin-controls select{width:auto;min-width:150px}.editor{display:grid;gap:10px}.small{font-size:12px}@media(max-width:900px){.layout{grid-template-columns:1fr}.zones{grid-template-columns:1fr}.admin-grid{grid-template-columns:1fr}header{padding:14px 16px}main{padding:0 16px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TableBook</h1><span class="muted">Бронирование столиков в ресторане</span><span class="spacer"></span>
+    <button class="secondary" id="guestNav">Бронирование</button><button id="adminNav">Администратор</button>
+  </header>
+  <main>
+    <section id="guestPage">
+      <h2 class="page-title">Выберите столик</h2><div class="muted">Укажите время и количество гостей — покажем свободные места на плане зала.</div>
+      <div class="layout">
+        <section class="card fields">
+          <label>Начало посещения<input id="starts" type="datetime-local"></label>
+          <label>Окончание посещения<input id="ends" type="datetime-local"></label>
+          <label>Количество гостей<input id="guestCount" type="number" min="1" max="30" value="2"></label>
+          <button id="findTables">Показать свободные столики</button>
+          <div id="selectedInfo" class="selection">Столик пока не выбран.</div>
+          <label>Имя<input id="fullName" autocomplete="name"></label>
+          <label>Телефон<input id="phone" autocomplete="tel"></label>
+          <label>Email <span class="muted">(необязательно)</span><input id="email" type="email" autocomplete="email"></label>
+          <button id="bookTable" disabled>Подтвердить бронирование</button>
+          <div id="guestNotice" class="notice"></div>
+        </section>
+        <section class="card">
+          <div class="map-head"><strong>План зала</strong><span id="availabilitySummary" class="muted">Загрузка…</span></div>
+          <div id="zones" class="zones"></div>
+          <div class="legend"><span><i class="dot" style="background:#d1fadf;border:1px solid #039855"></i>Свободен</span><span><i class="dot" style="background:#b2ddff;border:1px solid #1570ef"></i>Выбран</span><span><i class="dot" style="background:#eaecf0;border:1px solid #98a2b3"></i>Занят</span></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="loginPage" class="hidden">
+      <div class="card" style="max-width:440px;margin:50px auto">
+        <h2 class="page-title">Вход администратора</h2><p class="muted">Введите учётную запись, созданную для TableBook.</p>
+        <div class="fields"><label>Логин<input id="adminLogin" autocomplete="username"></label><label>Пароль<input id="adminPassword" type="password" autocomplete="current-password"></label><button id="loginButton">Войти</button><div id="loginNotice" class="notice"></div></div>
+        <p class="muted small">Первого администратора создают командой <code>python src/create_admin.py</code>.</p>
+      </div>
+    </section>
+
+    <section id="adminPage" class="hidden">
+      <h2 class="page-title">Панель администратора</h2>
+      <div class="admin-top"><span id="adminWelcome" class="muted"></span><span class="spacer"></span><button class="secondary" id="refreshAdmin">Обновить</button><button id="logoutButton">Выйти</button></div>
+      <div class="tabs"><button id="bookingsTab" class="active">Бронирования</button><button id="tablesTab">Столики и план</button></div>
+      <section id="bookingsPanel" class="card">
+        <div class="admin-controls"><label for="newStatus">Новый статус</label><select id="newStatus"><option value="pending">Ожидает подтверждения</option><option value="confirmed">Подтверждена</option><option value="cancelled">Отменена</option><option value="completed">Завершена</option><option value="no_show">Неявка</option></select><button id="changeStatus">Изменить статус</button><button class="secondary" id="showHistory">История выбранной брони</button></div>
+        <div id="adminNotice" class="notice"></div><div class="table-wrap"><table><thead><tr><th>№</th><th>Начало</th><th>Гость</th><th>Телефон</th><th>Столик</th><th>Зона</th><th>Гостей</th><th>Статус</th></tr></thead><tbody id="reservationRows"></tbody></table></div>
+      </section>
+      <section id="tablesPanel" class="card hidden"><div class="admin-grid"><div class="table-wrap"><table><thead><tr><th>№</th><th>Зона</th><th>Места</th><th>Активен</th><th>X</th><th>Y</th></tr></thead><tbody id="tableRows"></tbody></table></div><div class="editor"><strong>Изменить выбранный столик</strong><label>Зона<select id="editZone"></select></label><label>Вместимость<input id="editCapacity" type="number" min="1"></label><label>Координата X<input id="editX" type="number" min="0"></label><label>Координата Y<input id="editY" type="number" min="0"></label><label><input id="editActive" type="checkbox" checked style="width:auto;margin-right:6px">Активен</label><button id="saveTable">Сохранить столик</button></div></div></section>
+    </section>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    let allTables = [], availableIds = new Set(), selectedTable = null, selectedReservation = null, selectedAdminTable = null;
+    const statusLabels = {pending:'Ожидает подтверждения',confirmed:'Подтверждена',cancelled:'Отменена',completed:'Завершена',no_show:'Неявка'};
+    function notice(id, text, kind='error') { const el=$(id); el.textContent=text; el.className=`notice show ${kind}`; }
+    function clearNotice(id) { const el=$(id); el.textContent=''; el.className='notice'; }
+    async function request(url, options={}) { const response=await fetch(url,{headers:{'Content-Type':'application/json',...(options.headers||{})},credentials:'same-origin',...options}); const body=await response.json(); if(!response.ok) throw new Error(body.error||'Запрос не выполнен'); return body; }
+    function localDateTime(date, hour) { const d=new Date(); d.setDate(d.getDate()+1); d.setHours(hour,0,0,0); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:00`; }
+    $('starts').value=localDateTime(null,19); $('ends').value=localDateTime(null,21);
+    function timePayload() { const start=new Date($('starts').value), end=new Date($('ends').value); if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start) throw new Error('Проверьте дату и время посещения.'); return {starts_at:start.toISOString(),ends_at:end.toISOString(),guest_count:Number($('guestCount').value)}; }
+    async function loadLayout() { const data=await request('/api/layout'); allTables=data.tables; drawPlan(); }
+    function drawPlan() {
+      const root=$('zones'); root.replaceChildren(); const groups=new Map();
+      for(const table of allTables){if(!groups.has(table.zone_id)) groups.set(table.zone_id,{name:table.zone_name,tables:[]});groups.get(table.zone_id).tables.push(table);}
+      for(const group of groups.values()){
+        const panel=document.createElement('div');panel.className='zone';const heading=document.createElement('h3');heading.textContent=group.name;panel.append(heading);
+        const xs=[...new Set(group.tables.map(t=>t.map_x))].sort((a,b)=>a-b),ys=[...new Set(group.tables.map(t=>t.map_y))].sort((a,b)=>a-b);
+        for(const table of group.tables){const isAvailable=table.is_active&&availableIds.has(table.table_id);const button=document.createElement('button');button.className='table-seat '+(!table.is_active?'inactive':isAvailable?'available':'');if(selectedTable?.table_id===table.table_id)button.classList.add('selected');button.disabled=!isAvailable;button.textContent=`№${table.table_number}\n${table.capacity} места`;
+          const x=16+(xs.indexOf(table.map_x)/Math.max(1,xs.length-1))*66;const y=45+(ys.indexOf(table.map_y)/Math.max(1,ys.length-1))*45;button.style.left=`${x}%`;button.style.top=`${y+15}%`;button.title=`${table.zone_name}, стол №${table.table_number}, мест: ${table.capacity}`;button.addEventListener('click',()=>selectTable(table));panel.append(button);}
+        root.append(panel);
+      }
+    }
+    function selectTable(table){selectedTable=table;$('selectedInfo').textContent=`Выбран столик №${table.table_number} · ${table.zone_name} · до ${table.capacity} гостей`;$('bookTable').disabled=false;drawPlan();}
+    async function findTables(){clearNotice('guestNotice');selectedTable=null;$('bookTable').disabled=true;$('selectedInfo').textContent='Столик пока не выбран.';try{const data=await request('/api/available',{method:'POST',body:JSON.stringify(timePayload())});availableIds=new Set(data.available_table_ids);$('availabilitySummary').textContent=`Свободно: ${availableIds.size}`;drawPlan();if(!availableIds.size)notice('guestNotice','На это время подходящих свободных столиков нет. Попробуйте изменить параметры.','error');}catch(error){notice('guestNotice',error.message);}}
+    $('findTables').addEventListener('click',findTables);
+    $('bookTable').addEventListener('click',async()=>{if(!selectedTable)return;clearNotice('guestNotice');try{const payload={...timePayload(),table_id:selectedTable.table_id,full_name:$('fullName').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim()};const data=await request('/api/reservations',{method:'POST',body:JSON.stringify(payload)});notice('guestNotice',`Бронь №${data.reservation.reservation_id} создана. Статус: ${statusLabels[data.reservation.status]||data.reservation.status}.`,'success');selectedTable=null;$('bookTable').disabled=true;$('selectedInfo').textContent='Столик пока не выбран.';await findTables();}catch(error){notice('guestNotice',error.message);}});
+    function showPage(page){for(const id of ['guestPage','loginPage','adminPage'])$(id).classList.toggle('hidden',id!==page);}
+    $('guestNav').addEventListener('click',()=>showPage('guestPage'));$('adminNav').addEventListener('click',()=>showPage('loginPage'));
+    $('loginButton').addEventListener('click',async()=>{clearNotice('loginNotice');try{const data=await request('/api/login',{method:'POST',body:JSON.stringify({login:$('adminLogin').value.trim(),password:$('adminPassword').value})});$('adminPassword').value='';$('adminWelcome').textContent=`Здравствуйте, ${data.admin.full_name}`;showPage('adminPage');await Promise.all([loadReservations(),loadAdminTables()]);}catch(error){notice('loginNotice',error.message);}});
+    $('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginButton').click();});
+    $('logoutButton').addEventListener('click',async()=>{try{await request('/api/logout',{method:'POST',body:'{}'});}catch{}showPage('guestPage');});
+    async function loadReservations(){const data=await request('/api/admin/reservations');const body=$('reservationRows');body.replaceChildren();for(const row of data.reservations){const tr=document.createElement('tr');tr.dataset.id=row.reservation_id;tr.addEventListener('click',()=>{document.querySelectorAll('#reservationRows tr').forEach(r=>r.style.background='');tr.style.background='#eef4ff';selectedReservation=row.reservation_id;});const values=[row.reservation_id,new Date(row.starts_at).toLocaleString('ru-RU'),row.guest_name,row.phone,row.table_number,row.zone_name,row.guest_count,statusLabels[row.status]||row.status];for(const value of values){const td=document.createElement('td');td.textContent=value;tr.append(td);}body.append(tr);}}
+    $('refreshAdmin').addEventListener('click',async()=>{clearNotice('adminNotice');try{await loadReservations();await loadAdminTables();}catch(error){notice('adminNotice',error.message);}});
+    $('changeStatus').addEventListener('click',async()=>{if(!selectedReservation){notice('adminNotice','Выберите бронь в таблице.');return;}try{await request('/api/admin/status',{method:'POST',body:JSON.stringify({reservation_id:selectedReservation,status:$('newStatus').value})});await loadReservations();notice('adminNotice','Статус изменён, запись добавлена в историю.','success');}catch(error){notice('adminNotice',error.message);}});
+    $('showHistory').addEventListener('click',async()=>{if(!selectedReservation){notice('adminNotice','Выберите бронь в таблице.');return;}try{const data=await request(`/api/admin/history?reservation_id=${selectedReservation}`);const text=data.history.map(h=>`${new Date(h.changed_at).toLocaleString('ru-RU')}: ${h.old_status||'—'} → ${h.new_status} (${h.reason||'без причины'})`).join('\n')||'История пуста.';alert(text);}catch(error){notice('adminNotice',error.message);}});
+    $('bookingsTab').addEventListener('click',()=>{ $('bookingsPanel').classList.remove('hidden');$('tablesPanel').classList.add('hidden');$('bookingsTab').classList.add('active');$('tablesTab').classList.remove('active');});
+    $('tablesTab').addEventListener('click',()=>{ $('tablesPanel').classList.remove('hidden');$('bookingsPanel').classList.add('hidden');$('tablesTab').classList.add('active');$('bookingsTab').classList.remove('active');});
+    async function loadAdminTables(){const data=await request('/api/admin/tables');allTables=data.tables;const zones=$('editZone');zones.replaceChildren();for(const zone of data.zones){const option=document.createElement('option');option.value=zone.zone_id;option.textContent=zone.name;zones.append(option);}const body=$('tableRows');body.replaceChildren();for(const table of data.tables){const tr=document.createElement('tr');tr.dataset.id=table.table_id;tr.addEventListener('click',()=>{document.querySelectorAll('#tableRows tr').forEach(r=>r.style.background='');tr.style.background='#eef4ff';selectedAdminTable=table;zones.value=String(table.zone_id);$('editCapacity').value=table.capacity;$('editX').value=table.map_x;$('editY').value=table.map_y;$('editActive').checked=table.is_active;});for(const value of [table.table_number,table.zone_name,table.capacity,table.is_active?'Да':'Нет',table.map_x,table.map_y]){const td=document.createElement('td');td.textContent=value;tr.append(td);}body.append(tr);}}
+    $('saveTable').addEventListener('click',async()=>{if(!selectedAdminTable){alert('Сначала выберите столик.');return;}try{await request('/api/admin/tables',{method:'POST',body:JSON.stringify({table_id:selectedAdminTable.table_id,zone_id:Number($('editZone').value),capacity:Number($('editCapacity').value),map_x:Number($('editX').value),map_y:Number($('editY').value),is_active:$('editActive').checked})});await loadAdminTables();await loadLayout();alert('Изменения сохранены.');}catch(error){alert(error.message);}});
+    loadLayout().then(findTables).catch(error=>notice('guestNotice',error.message));
+  </script>
+</body>
+</html>
